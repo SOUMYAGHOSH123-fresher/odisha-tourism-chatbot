@@ -1,30 +1,86 @@
-# Odisha Tourism Knowledge & Chatbot System
+# Odisha Tourism AI Guide & Chatbot
 
-A knowledge-driven assistant providing detailed, authentic information regarding Odisha's tourism destinations, culture, heritage, festivals, cuisine, and history.
+A RAG- and multi-agent-powered assistant for Odisha tourism, heritage, culture, festivals, cuisine, and trip planning. Combines local PDF knowledge retrieval, AutoGen multi-agent planning, live web search fallback (Tavily), and a FastAPI web interface.
+
+## Features
+
+- **RAG Knowledge Retrieval** — PDF extraction, chunking, embeddings (`fastembed` / OpenAI), and semantic retrieval with budgeted context and source citations.
+- **Multi-Agent Trip Planning** — AutoGen-based routing and planning agents (`src/agents/`) for itineraries, travel options, hotels, trains, flights, and weather.
+- **Live Web Search Fallback** — Tavily search integration (`src/tools/tavily_search.py`) for up-to-date information.
+- **FastAPI Web App** — Interactive chat and places UI served with Jinja2-style HTML templates, static assets, user accounts (salted `scrypt` password hashing), and SQLite/PostgreSQL persistence.
+- **PDF Dry-Run Evaluation & Telemetry** — Inspect retrieval results, evaluate uploaded PDFs without persisting them, and monitor latency/token usage.
 
 ## Project Structure
 
 ```
 Odisha_Tourisum_chatbot/
 ├── data/
-│   ├── raw/             # Put your Odisha tourism PDF files here
-│   └── processed/       # Extracted & cleaned text / JSON outputs
+│   ├── raw/                 # Source Odisha tourism PDFs (gitignored)
+│   └── processed/           # Extracted chunks, vector store & SQLite DB (gitignored)
 ├── src/
-│   ├── __init__.py
-│   ├── extract.py       # Step 1: PDF text extraction logic
-│   ├── chunk.py         # Step 2: Custom chunking implementation
-│   ├── embed.py         # Step 3: Vector embeddings & index creation
-│   └── retrieve.py      # Step 4: Semantic search & retrieval
-├── notebooks/           # Interactive testing / scratchpad
-├── requirements.txt     # Python dependencies
+│   ├── api.py               # FastAPI server & HTTP endpoints
+│   ├── extract.py           # PDF text extraction
+│   ├── chunk.py             # Text chunking & splitting
+│   ├── embeddings.py        # Vector embedding generation
+│   ├── retrieve.py          # Semantic search & context budgeting
+│   ├── chat.py              # Chat generation (Groq / OpenAI)
+│   ├── db.py                # SQLite / PostgreSQL persistence & auth
+│   ├── places.py            # Places data & dynamic image lookup
+│   ├── hotels.py            # Hotel recommendations
+│   ├── trains.py            # Train recommendations
+│   ├── weather.py           # Weather helper
+│   ├── schemas.py           # Pydantic schemas
+│   ├── validators.py        # Input & domain validators
+│   ├── agents/
+│   │   ├── router.py        # Intent router & follow-up suggestions
+│   │   └── planning_travel.py # AutoGen multi-agent planner
+│   └── tools/
+│       ├── flights.py       # Flight lookup tool
+│       ├── tavily_search.py # Tavily live web search tool
+│       └── travel_tools.py  # Shared travel agent tools
+├── static/
+│   ├── css/                 # Stylesheets
+│   ├── js/                  # Frontend logic
+│   └── images/              # Place images & watermark SVG (cache/ is gitignored)
+├── templates/               # Web UI HTML templates
+├── tests/                   # Automated unit & integration tests
+├── .env.example             # Environment variable template
+├── requirements.txt         # Python dependencies
 └── README.md
 ```
 
-## Roadmap
+## Setup
 
-1. **Step 1: Document Ingestion** - Place Odisha tourism PDFs into `data/raw/`.
-2. **Step 2: PDF Text Extraction** - Write extraction logic in `src/extract.py`.
-3. **Step 3: Chunking & Text Splitting** - Implement chunking logic in `src/chunk.py`.
-4. **Step 4: Vector Embeddings & Indexing** - Convert chunks to embeddings and store in ChromaDB.
-5. **Step 5: Retrieval & Q&A Generation** - Query relevant chunks and synthesize answers.
-6. **Step 6: User Interface** - Streamlit / Terminal interface.
+1. **Create and activate a virtual environment**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
+
+2. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Configure environment variables**
+   ```bash
+   cp .env.example .env
+   ```
+   Fill in the API keys you plan to use (`GROQ_API_KEY`, `OPENAI_API_KEY`, `TAVILY_API_KEY`, etc.). Never commit `.env`.
+
+4. **Add source documents (optional)**
+   Place Odisha tourism PDFs in `data/raw/` and run your ingestion pipeline (`extract.py` → `chunk.py` → `embeddings.py`).
+
+## Running the App
+
+```bash
+uvicorn src.api:app --reload --port 8080
+```
+
+Then open `http://localhost:8080` in your browser.
+
+## Running Tests
+
+```bash
+python3 -m unittest discover -s tests
+```

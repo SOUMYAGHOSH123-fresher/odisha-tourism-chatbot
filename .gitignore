@@ -10,10 +10,12 @@ venv/
 ENV/
 
 # Data & Models (ignore large raw files/vectors)
+/*.pdf
 data/raw/*.pdf
 data/processed/
 chroma_db/
 faiss_index/
+static/images/cache/
 
 # Environment Variables & Keys
 .env
