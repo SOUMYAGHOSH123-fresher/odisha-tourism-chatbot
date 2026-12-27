@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Odisha Heritage & Destination Visual Explorer | Utkala Heritage AI</title>
+  
+  <!-- Google Fonts: Cinzel Decorative & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS for OpenStreetMap Interactive Mapping -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <style>
+    :root {
+      --bg-dark: #0A1926;
+      --bg-surface: #0F283C;
+      --bg-card: #15344D;
+      --gold-primary: #C8963E;
+      --gold-hover: #D4A556;
+      --text-main: #FAF7F2;
+      --text-muted: #8E9BA8;
+      --border-color: rgba(200, 150, 62, 0.25);
+      --font-heading: 'Cinzel', serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      color: var(--gold-primary);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .brand-logo svg {
+      color: var(--gold-primary);
+    }
+    .nav-links {
+      display: flex;
+      gap: 14px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: rgba(200, 150, 62, 0.15);
+      border-color: var(--gold-primary);
+      color: var(--gold-hover);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 24px 20px;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* Header Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(21, 52, 77, 0.7) 0%, rgba(10, 25, 38, 0.9) 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .hero-text h1 {
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      color: var(--gold-primary);
+      margin-bottom: 6px;
+    }
+    .hero-text p {
+      color: #A0B2C6;
+      font-size: 0.9rem;
+      max-width: 800px;
+      line-height: 1.5;
+    }
+
+    /* Search Bar */
+    .search-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .search-input-wrap {
+      flex: 1;
+      position: relative;
+    }
+    .search-input-wrap input {
+      width: 100%;
+      padding: 12px 18px 12px 42px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input-wrap input:focus {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 2px rgba(200, 150, 62, 0.2);
+    }
+    .search-input-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold-primary);
+    }
+    .search-btn {
+      background: var(--gold-primary);
+      color: #0A1926;
+      font-weight: 700;
+      border: none;
+      padding: 0 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .search-btn:hover {
+      background: var(--gold-hover);
+    }
+
+    /* Quick Pills Bar */
+    .quick-pills-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold-primary) transparent;
+    }
+    .quick-pills-bar::-webkit-scrollbar {
+      height: 6px;
+    }
+    .quick-pills-bar::-webkit-scrollbar-thumb {
+      background: var(--gold-primary);
+      border-radius: 4px;
+    }
+    .pill-btn {
+      background: var(--bg-card);
+      border: 1px solid rgba(200, 150, 62, 0.2);
+      color: #D6E0EA;
+      padding: 7px 15px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-btn:hover {
+      background: rgba(200, 150, 62, 0.2);
+      color: var(--text-main);
+      border-color: var(--gold-primary);
+    }
+    .pill-btn.active {
+      background: var(--gold-primary);
+      color: #0A1926;
+      border-color: var(--gold-primary);
+      font-weight: 700;
+    }
+
+    /* Two Column Explorer Layout */
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.3fr;
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+    @media (max-width: 960px) {
+      .explorer-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Left Card: Place Information & Image */
+    .place-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .place-image-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      background: linear-gradient(135deg, #0d2235 0%, #153856 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .place-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .place-image:hover {
+      transform: scale(1.03);
+    }
+    .category-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(10, 25, 38, 0.88);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-hover);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(4px);
+    }
+    .live-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(10, 25, 38, 0.88);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-hover);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(4px);
+      letter-spacing: 0.3px;
+    }
+    .district-badge {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: rgba(0,0,0,0.78);
+      color: #FFF;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+
+    .place-content {
+      padding: 22px;
+    }
+    .place-title {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      color: var(--gold-primary);
+      margin-bottom: 6px;
+    }
+    .place-tagline {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-bottom: 14px;
+    }
+    .place-desc {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #D6E0EA;
+      margin-bottom: 18px;
+    }
+
+    .highlights-box {
+      background: var(--bg-card);
+      border-left: 3px solid var(--gold-primary);
+      padding: 14px 16px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 18px;
+    }
+    .highlights-box h4 {
+      font-size: 0.8rem;
+      color: var(--gold-hover);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .highlights-list {
+      list-style-type: none;
+    }
+    .highlights-list li {
+      font-size: 0.82rem;
+      color: #CAD5E0;
+      padding: 3px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .highlights-list li::before {
+      content: "✦";
+      color: var(--gold-primary);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 0.78rem;
+    }
+    .meta-item {
+      background: rgba(255,255,255,0.03);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .meta-label { color: var(--gold-primary); font-weight: 600; display: block; margin-bottom: 2px; }
+    .meta-val { color: #E8F0F8; }
+
+    .action-btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    .primary-btn {
+      flex: 1;
+      background: var(--gold-primary);
+      color: #0A1926;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .primary-btn:hover { background: var(--gold-hover); }
+
+    /* Right Card: Interactive Map */
+    .map-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .map-header {
+      padding: 12px 18px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .map-header h3 {
+      font-size: 0.95rem;
+      color: var(--gold-primary);
+      font-family: var(--font-heading);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .map-ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .layer-toggle-btn {
+      background: rgba(200, 150, 62, 0.15);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-hover);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .layer-toggle-btn:hover {
+      background: var(--gold-primary);
+      color: #0A1926;
+    }
+    .coords-badge {
+      background: rgba(10,25,38,0.8);
+      border: 1px solid var(--border-color);
+      color: var(--gold-hover);
+      font-size: 0.75rem;
+      font-family: monospace;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    #mapView {
+      height: 520px;
+      width: 100%;
+      background: #112233;
+    }
+
+    /* Live JSON Inspector at the bottom */
+    .api-inspector {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 10px;
+    }
+    .api-inspector h3 {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      color: var(--gold-primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .api-inspector p {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+    .api-inspector pre {
+      background: #07121C;
+      padding: 14px;
+      border-radius: 6px;
+      color: #A9DFBF;
+      font-size: 0.75rem;
+      font-family: monospace;
+      overflow-x: auto;
+      max-height: 250px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <nav class="top-nav">
+    <div class="brand-logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+        <path d="M2 12h20"></path>
+      </svg>
+      Odisha Heritage & Map Explorer
+    </div>
+    <div class="nav-links">
+      <a href="/" class="nav-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        AI Chat Assistant
+      </a>
+      <a href="/places" class="nav-btn active">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+          <line x1="8" y1="2" x2="8" y2="18"></line>
+          <line x1="16" y1="6" x2="16" y2="22"></line>
+        </svg>
+        Explore Places & Maps
+      </a>
+    </div>
+  </nav>
+
+  <div class="main-container">
+
+    <!-- Hero Introduction -->
+    <div class="hero-banner">
+      <div class="hero-text">
+        <h1>Odisha Interactive Location & Visual Explorer</h1>
+        <p>
+          Experience Odisha's rich heritage and eco-tourism visually with real-time GPS mapping, Street vs. Satellite aerial views, Wikipedia Live Dynamic Image Proxy, and navigation intelligence.
+        </p>
+      </div>
+    </div>
+
+    <!-- Search Bar for Any Location in Odisha -->
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="placeSearchInput" 
+               placeholder="Search any destination or eco-site (e.g. Bhitarkanika, Daringbadi, Satkosia, Chandipur, Konark)..." 
+               onkeypress="if(event.key === 'Enter') searchCustomPlace()">
+      </div>
+      <button class="search-btn" onclick="searchCustomPlace()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+        </svg>
+        Locate Destination
+      </button>
+    </div>
+
+    <!-- Quick Destination Selectors (16 Curated Sites) -->
+    <div class="quick-pills-bar" id="pillsBar">
+      <!-- Injected dynamically via JS -->
+    </div>
+
+    <!-- Main Explorer Section -->
+    <div class="explorer-grid">
+
+      <!-- Left Column: Place Details & Image -->
+      <div class="place-card" id="placeCard">
+        <div class="place-image-wrap">
+          <img id="placeImg" class="place-image" src="" alt="Odisha Destination">
+          <span class="category-badge" id="placeCategory">Heritage</span>
+          <span class="live-badge" id="livePhotoBadge">🏛️ Verified Landmark Photo</span>
+          <span class="district-badge" id="placeDistrict">Puri District</span>
+        </div>
+
+        <div class="place-content">
+          <h2 class="place-title" id="placeName">Loading...</h2>
+          <div class="place-tagline" id="placeTagline">-</div>
+          <p class="place-desc" id="placeDesc">-</p>
+
+          <div class="highlights-box">
+            <h4>Key Tourist Highlights</h4>
+            <ul class="highlights-list" id="placeHighlights"></ul>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">Distance from Capital</span>
+              <span class="meta-val" id="placeDistance">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Nearest Railway Station</span>
+              <span class="meta-val" id="placeStation">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Best Season</span>
+              <span class="meta-val" id="placeSeason">October – March</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Nearest Transit</span>
+              <span class="meta-val" id="placeTransit">Bhubaneswar (BBI)</span>
+            </div>
+          </div>
+
+          <div class="action-btn-row" style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a id="gmapsLink" href="#" target="_blank" class="primary-btn" style="flex:1; min-width:140px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"></path>
+                <circle cx="12" cy="9" r="2.5"></circle>
+              </svg>
+              Google Maps
+            </a>
+            <button id="trainConciergeBtn" onclick="openPlaceTrainConcierge()" class="primary-btn" style="flex:1; min-width:140px; background:#102A43; border:1px solid #C8963E; color:#FAF7F2; cursor:pointer;">
+              🚆 <span id="trainBtnText">Trains (BBS)</span>
+            </button>
+            <button id="hotelConciergeBtn" onclick="openPlaceHotelConcierge()" class="primary-btn" style="flex:1; min-width:160px; background:#2D3748; border:1px solid #C8963E; color:#F4D06F; cursor:pointer;">
+              🏨 Stays & Room Tariffs
+            </button>
+            <a id="irctcLink" href="https://www.irctc.co.in/nget/train-search" target="_blank" class="primary-btn" style="flex:1; min-width:120px; background:#1C3D5A; border:1px solid #738A9C; color:#FAF7F2;">
+              🎫 IRCTC Official
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive Leaflet Map -->
+      <div class="map-card">
+        <div class="map-header">
+          <h3>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+              <line x1="8" y1="2" x2="8" y2="18"></line>
+              <line x1="16" y1="6" x2="16" y2="22"></line>
+            </svg>
+            <span id="mapTitleText">Interactive GPS Map</span>
+          </h3>
+          <div class="map-ctrl-group">
+            <button id="toggleLayerBtn" class="layer-toggle-btn" onclick="toggleMapLayer()">
+              🛰️ Satellite View
+            </button>
+            <span class="coords-badge" id="coordsBadge">20.2961° N, 85.8245° E</span>
+          </div>
+        </div>
+        <div id="mapView"></div>
+      </div>
+
+    </div>
+
+    <!-- Live Tool API Inspector -->
+    <div class="api-inspector">
+      <h3>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+        Under The Hood: Tool API Response Payload
+      </h3>
+      <p>
+        This is the real-time structured JSON payload returned by <code>/api/places/search</code> and <code>/api/places/lookup</code> when the chatbot binds external location and live photo tools.
+      </p>
+      <pre id="jsonPayload">Loading API response...</pre>
+    </div>
+
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script>
+    let map = null;
+    let marker = null;
+    let allPlaces = [];
+    let currentPlace = null;
+    let currentMapLayer = "street";
+    let streetTileLayer = null;
+    let satelliteTileLayer = null;
+
+    // Initialize Leaflet Map with Street + Satellite Layers
+    function initMap(lat, lon, zoom = 13, title = "Location") {
+      if (!map) {
+        map = L.map('mapView').setView([lat, lon], zoom);
+        
+        // Esri World Street Map Layer
+        streetTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 18,
+          attribution: '&copy; Esri &mdash; Street Map'
+        });
+
+        // Esri High-Resolution Satellite World Imagery Layer
+        satelliteTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 18,
+          attribution: '&copy; Esri &mdash; High-Resolution Satellite World Imagery'
+        });
+
+        // Add initial street layer
+        streetTileLayer.addTo(map);
+      } else {
+        map.setView([lat, lon], zoom);
+      }
+
+      if (marker) {
+        marker.remove();
+      }
+
+      marker = L.marker([lat, lon]).addTo(map)
+        .bindPopup(`<strong style="color:#0F283C;">${title}</strong><br><span style="font-size:12px;color:#555;">GPS: ${lat.toFixed(4)}, ${lon.toFixed(4)}</span>`)
+        .openPopup();
+    }
+
+    // Toggle between Street and Satellite Aerial View
+    function toggleMapLayer() {
+      if (!map || !streetTileLayer || !satelliteTileLayer) return;
+      const btn = document.getElementById("toggleLayerBtn");
+      const titleEl = document.getElementById("mapTitleText");
+
+      if (currentMapLayer === "street") {
+        map.removeLayer(streetTileLayer);
+        satelliteTileLayer.addTo(map);
+        currentMapLayer = "satellite";
+        btn.innerHTML = `🗺️ Street View`;
+        titleEl.innerText = "Live Satellite Imagery (Esri Aerial)";
+      } else {
+        map.removeLayer(satelliteTileLayer);
+        streetTileLayer.addTo(map);
+        currentMapLayer = "street";
+        btn.innerHTML = `🛰️ Satellite View`;
+        titleEl.innerText = "Interactive GPS Map (Street)";
+      }
+    }
+
+    // Display place details in the UI
+    function renderPlace(place) {
+      currentPlace = place;
+      document.getElementById("placeName").innerText = place.name;
+      document.getElementById("placeTagline").innerText = place.tagline;
+      document.getElementById("placeDesc").innerText = place.description;
+      document.getElementById("placeCategory").innerText = place.category;
+      document.getElementById("placeDistrict").innerText = place.district + (place.district.includes("District") ? "" : " District");
+      document.getElementById("placeSeason").innerText = place.best_season;
+      document.getElementById("placeTransit").innerText = place.connectivity;
+      document.getElementById("coordsBadge").innerText = `${place.latitude.toFixed(4)}° N, ${place.longitude.toFixed(4)}° E`;
+
+      const imgEl = document.getElementById("placeImg");
+      const fallbackUrl = place.fallback_image_url || `/static/images/places/${place.id}.jpg`;
+      
+      imgEl.onerror = function() {
+        this.onerror = null;
+        this.src = fallbackUrl;
+      };
+      imgEl.src = place.image_url || fallbackUrl;
+      imgEl.alt = place.name;
+
+      // Distance and Station info
+      const distText = place.distance_from_bbsr_km === 0 
+        ? "0 km (Located in Bhubaneswar)" 
+        : `${place.distance_from_bbsr_km} km (~${place.travel_time_from_bbsr || 'drive'} from BBSR)`;
+      document.getElementById("placeDistance").innerText = distText;
+
+      const stationText = place.nearest_railway_station 
+        ? `${place.nearest_railway_station} (${place.station_distance_km} km)` 
+        : "Bhubaneswar (BBS)";
+      document.getElementById("placeStation").innerText = stationText;
+
+      // Google Maps navigation link
+      document.getElementById("gmapsLink").href = place.google_maps_url;
+
+      // Update Train & Stay buttons
+      const stnCode = place.nearest_station_code || 'BBS';
+      const trainBtnLabel = (stnCode === 'BBS' && place.distance_from_bbsr_km === 0) 
+        ? 'Trains to BBS' 
+        : `Trains (${stnCode})`;
+      document.getElementById("trainBtnText").innerText = trainBtnLabel;
+      document.getElementById("irctcLink").href = place.irctc_url || "https://www.irctc.co.in/nget/train-search";
+
+      // Render Highlights
+      const hlContainer = document.getElementById("placeHighlights");
+      hlContainer.innerHTML = (place.highlights || []).map(h => `<li>${h}</li>`).join("");
+
+      // Update Map
+      initMap(place.latitude, place.longitude, place.zoom || 13, place.name);
+
+      // Update API response preview
+      document.getElementById("jsonPayload").innerText = JSON.stringify(place, null, 2);
+    }
+
+    // Load all places from backend
+    async function loadPlaces() {
+      try {
+        const res = await fetch("/api/places/all");
+        allPlaces = await res.json();
+
+        // Render Quick Pills
+        const pillsContainer = document.getElementById("pillsBar");
+        pillsContainer.innerHTML = allPlaces.map((p, idx) => `
+          <button class="pill-btn ${idx === 0 ? 'active' : ''}" onclick="selectPlace('${p.id}', this)">
+            ${p.name.split('(')[0].trim()}
+          </button>
+        `).join("");
+
+        // Show selected place from query parameter or first place
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetId = urlParams.get('place');
+        const matched = targetId ? allPlaces.find(p => p.id === targetId.toLowerCase()) : null;
+
+        if (matched) {
+          const matchedBtn = Array.from(document.querySelectorAll('.pill-btn')).find(b => b.innerText.toLowerCase().includes(matched.name.split('(')[0].trim().toLowerCase()));
+          selectPlace(matched.id, matchedBtn);
+        } else if (allPlaces.length > 0) {
+          renderPlace(allPlaces[0]);
+        }
+      } catch (err) {
+        console.error("Failed to load places:", err);
+      }
+    }
+
+    function selectPlace(placeId, btn) {
+      document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+
+      const place = allPlaces.find(p => p.id === placeId);
+      if (place) {
+        renderPlace(place);
+      }
+    }
+
+    // Dynamic search for any place in Odisha
+    async function searchCustomPlace() {
+      const input = document.getElementById("placeSearchInput");
+      const query = input.value.trim();
+      if (!query) return;
+
+      const btn = document.querySelector(".search-btn");
+      const origText = btn ? btn.innerHTML : "";
+      if (btn) {
+        btn.innerHTML = `⏳ Locating...`;
+        btn.disabled = true;
+      }
+
+      try {
+        const res = await fetch(`/api/places/lookup?query=${encodeURIComponent(query)}`);
+        if (!res.ok) throw new Error("Place not found");
+        const place = await res.json();
+        
+        // Remove active state from pills
+        document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+        
+        // Check if pill already exists, if not prepend dynamic pill
+        if (!allPlaces.some(p => p.id === place.id)) {
+          allPlaces.unshift(place);
+          const pillsContainer = document.getElementById("pillsBar");
+          const newBtn = document.createElement("button");
+          newBtn.className = "pill-btn active";
+          newBtn.innerHTML = `✨ ${place.name.split('(')[0].trim()}`;
+          newBtn.onclick = function() { selectPlace(place.id, newBtn); };
+          pillsContainer.prepend(newBtn);
+        }
+
+        renderPlace(place);
+        input.value = "";
+      } catch (err) {
+        alert("Could not locate place: " + query);
+      } finally {
+        if (btn) {
+          btn.innerHTML = origText;
+          btn.disabled = false;
+        }
+      }
+    }
+
+    // Initialize when page loads
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPlaces();
+    });
+
+    // -------------------------------------------------------------
+    // Travel Concierge Interactive Booking Modal Handlers
+    // -------------------------------------------------------------
+    function escapeForAttr(str) {
+      return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    function closeConciergeModal() {
+      const m = document.getElementById("conciergeModal");
+      const b = document.getElementById("conciergeModalBackdrop");
+      if (m) m.style.display = "none";
+      if (b) b.style.display = "none";
+    }
+
+    function openPlaceHotelConcierge() {
+      if (!currentPlace) return;
+      openDynamicHotelModal(currentPlace.id, currentPlace.name);
+    }
+
+    function openPlaceTrainConcierge() {
+      if (!currentPlace) return;
+      const stnCode = currentPlace.nearest_station_code || 'BBS';
+      openDynamicTrainModal(stnCode, currentPlace.name);
+    }
+
+    async function openDynamicHotelModal(destId, destName) {
+      const modal = document.getElementById("conciergeModal");
+      const backdrop = document.getElementById("conciergeModalBackdrop");
+      const icon = document.getElementById("conciergeModalIcon");
+      const title = document.getElementById("conciergeModalTitle");
+      const subtitle = document.getElementById("conciergeModalSubtitle");
+      const body = document.getElementById("conciergeModalBody");
+
+      if (!modal) return;
+      modal.style.display = "flex";
+      backdrop.style.display = "block";
+
+      icon.innerText = "🏨";
+      title.innerText = `Curated Stays: ${destName || destId}`;
+      subtitle.innerText = "Government Certified OTDC & Eco-Retreat verified properties";
+      body.innerHTML = `
+        <div style="text-align:center; padding:40px; color:#666;">
+          <div style="font-size:1.1rem; font-weight:700; color:#0F283C; margin-bottom:8px;">Finding Best Accommodations & Room Rates...</div>
+          <div style="font-size:0.8rem; color:#888;">Fetching room types, amenities, and verified tariffs</div>
+        </div>
+      `;
+
+      try {
+        const res = await fetch(`/api/recommendations/hotels?destination=${encodeURIComponent(destId)}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.hotels || data.hotels.length === 0) {
+          body.innerHTML = `<div style="text-align:center; padding:30px; color:#888;">No hotel options found for this destination.</div>`;
+          return;
+        }
+
+        body.innerHTML = `
+          <div style="background:#FFF9E6; border:1px solid #F4D06F; border-left:4px solid #C8963E; border-radius:6px; padding:10px 14px; margin-bottom:16px; font-size:0.8rem; color:#664D03;">
+            ${data.recommended_stay_tip}
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            ${data.hotels.map(h => `
+              <div style="background:#FFFFFF; border:1px solid #E2D9CC; border-radius:10px; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,0.05);">
+                <div style="padding:14px 16px; background:#F8F5EE; border-bottom:1px solid #E2D9CC; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                  <div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <h4 style="margin:0; font-size:1rem; color:#0F283C;">${h.hotel_name}</h4>
+                      <span style="background:#0F283C; color:#F4D06F; font-size:0.7rem; padding:2px 6px; border-radius:4px; font-weight:700;">★ ${h.rating} (${h.reviews_count})</span>
+                    </div>
+                    <div style="font-size:0.75rem; color:#666; margin-top:3px;">
+                      📍 ${h.distance_to_attraction} &bull; <span style="color:#C8963E; font-weight:600;">${h.property_type}</span>
+                    </div>
+                  </div>
+                  <a href="${h.direct_booking_url}" target="_blank" style="background:#C8963E; color:#0F283C; font-size:0.75rem; font-weight:700; padding:6px 12px; border-radius:6px; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                    Book Official Portal &rarr;
+                  </a>
+                </div>
+
+                <div style="padding:14px 16px;">
+                  <h5 style="margin:0 0 10px 0; font-size:0.82rem; color:#0F283C; text-transform:uppercase; letter-spacing:0.5px;">Recommended Rooms & Tariffs:</h5>
+                  <div style="display:flex; flex-direction:column; gap:10px;">
+                    ${h.rooms.map(r => `
+                      <div style="background:#FAF7F2; border:1px solid #E8E0D2; border-radius:8px; padding:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div style="flex:1; min-width:200px;">
+                          <div style="display:flex; align-items:center; gap:6px;">
+                            <span style="font-weight:700; font-size:0.88rem; color:#0F283C;">${r.room_type}</span>
+                            <span style="font-size:0.68rem; background:#D4EDDA; color:#155724; padding:2px 6px; border-radius:4px; font-weight:600;">${r.availability_tag}</span>
+                          </div>
+                          <div style="font-size:0.74rem; color:#555; margin-top:2px;">
+                            🛏️ ${r.bed_type} &bull; 👥 ${r.occupancy} &bull; ☕ ${r.meal_plan}
+                          </div>
+                          <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">
+                            ${(r.amenities || []).map(a => `<span style="font-size:0.68rem; background:#EDE6DA; color:#333; padding:2px 6px; border-radius:3px;">${a}</span>`).join("")}
+                          </div>
+                        </div>
+                        <div style="text-align:right;">
+                          <div style="font-size:1.15rem; font-weight:800; color:#1C3D5A;">${r.price_per_night}</div>
+                          <div style="font-size:0.68rem; color:#28A745; margin-bottom:6px;">${r.cancellation_policy}</div>
+                          <a href="${h.direct_booking_url}" target="_blank" style="background:#0F283C; color:#FAF7F2; font-size:0.72rem; padding:5px 12px; border-radius:4px; text-decoration:none; font-weight:600; display:inline-block;">
+                            Reserve Room
+                          </a>
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } catch (err) {
+        body.innerHTML = `<div style="text-align:center; padding:30px; color:#C0392B;">Error loading hotel recommendations.</div>`;
+      }
+    }
+
+    let selectedTrainOrigin = "BBS";
+
+    async function openDynamicTrainModal(destStationCode, destName, customOrigin) {
+      const modal = document.getElementById("conciergeModal");
+      const backdrop = document.getElementById("conciergeModalBackdrop");
+      const icon = document.getElementById("conciergeModalIcon");
+      const title = document.getElementById("conciergeModalTitle");
+      const subtitle = document.getElementById("conciergeModalSubtitle");
+      const body = document.getElementById("conciergeModalBody");
+
+      if (!modal) return;
+      modal.style.display = "flex";
+      backdrop.style.display = "block";
+
+      if (customOrigin) selectedTrainOrigin = customOrigin;
+
+      icon.innerText = "🚆";
+      title.innerText = `Train Travel Concierge: To ${destName || destStationCode}`;
+      subtitle.innerText = "Curated fastest express, sleeper, and best-value trains";
+      body.innerHTML = `
+        <div style="text-align:center; padding:40px; color:#666;">
+          <div style="font-size:1.1rem; font-weight:700; color:#0F283C; margin-bottom:8px;">Finding Optimal Trains & Timetables...</div>
+          <div style="font-size:0.8rem; color:#888;">Analyzing route speed, seat availability, and fare options</div>
+        </div>
+      `;
+
+      try {
+        const res = await fetch(`/api/recommendations/trains?destination_code=${encodeURIComponent(destStationCode)}&origin_city=${encodeURIComponent(selectedTrainOrigin)}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.trains || data.trains.length === 0) {
+          body.innerHTML = `<div style="text-align:center; padding:30px; color:#888;">No trains found for this route.</div>`;
+          return;
+        }
+
+        body.innerHTML = `
+          <!-- Origin Station Selector Toolbar -->
+          <div style="background:#FAF7F2; border:1px solid #D9CEBE; border-radius:8px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.8rem; font-weight:700; color:#0F283C;">🚉 Traveling From:</span>
+              <select onchange="openDynamicTrainModal('${destStationCode}', '${escapeForAttr(destName)}', this.value)" style="padding:4px 8px; border-radius:4px; border:1px solid #C8963E; font-size:0.8rem; font-weight:600; background:#FFF; color:#0F283C; cursor:pointer;">
+                <option value="BBS" ${data.origin_code === 'BBS' ? 'selected' : ''}>Bhubaneswar Central (BBS)</option>
+                <option value="HWH" ${data.origin_code === 'HWH' ? 'selected' : ''}>Kolkata / Howrah (HWH)</option>
+                <option value="NDLS" ${data.origin_code === 'NDLS' ? 'selected' : ''}>New Delhi (NDLS)</option>
+                <option value="CTC" ${data.origin_code === 'CTC' ? 'selected' : ''}>Cuttack Junction (CTC)</option>
+                <option value="BAM" ${data.origin_code === 'BAM' ? 'selected' : ''}>Berhampur (BAM)</option>
+                <option value="SBP" ${data.origin_code === 'SBP' ? 'selected' : ''}>Sambalpur (SBP)</option>
+              </select>
+            </div>
+            <span style="font-size:0.75rem; color:#666;">Destination: <strong>${data.destination_name} (${data.destination_code})</strong></span>
+          </div>
+
+          <div style="background:#EBF5FB; border:1px solid #AED6F1; border-left:4px solid #3498DB; border-radius:6px; padding:10px 14px; margin-bottom:14px; font-size:0.8rem; color:#1B4F72;">
+            ${data.travel_tip}
+          </div>
+
+          <!-- Quick Prefill Action Notice -->
+          <div style="background:#FEF9E7; border:1px solid #F9E79F; border-radius:6px; padding:8px 12px; margin-bottom:14px; font-size:0.75rem; color:#7D6608; display:flex; justify-content:space-between; align-items:center;">
+            <span>💡 <strong>1-Click Pre-filled Search:</strong> Click <em>Seat Availability</em> to inspect that specific train, or <em>Prefill IRCTC Search</em> with station codes pre-configured.</span>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            ${data.trains.map(t => {
+              const prefilledIxigoUrl = `https://www.ixigo.com/trains/trains-list?origin=${encodeURIComponent(data.origin_code)}&destination=${encodeURIComponent(data.destination_code)}`;
+              const irctcSearchUrl = `https://www.irctc.co.in/nget/train-search`;
+
+              return `
+              <div style="background:#FFFFFF; border:1px solid #E2D9CC; border-radius:10px; padding:14px 16px; box-shadow:0 3px 10px rgba(0,0,0,0.05);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                  <div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span style="font-weight:800; font-size:1rem; color:#0F283C;">${t.train_name}</span>
+                      <span style="font-size:0.75rem; color:#666;">(#${t.train_number})</span>
+                      <span style="background:#FFF3CD; color:#856404; font-size:0.68rem; padding:2px 6px; border-radius:4px; font-weight:700;">${t.recommendation_badge}</span>
+                    </div>
+                    <div style="font-size:0.75rem; color:#777; margin-top:3px;">
+                      Route: <strong>${data.origin_code} &rarr; ${data.destination_code}</strong> &bull; Runs: <strong>${(t.runs_on || []).join(", ")}</strong>
+                    </div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:1.05rem; font-weight:800; color:#0F283C;">${t.departure_time} &rarr; ${t.arrival_time}</div>
+                    <div style="font-size:0.72rem; color:#555;">Duration: <strong>${t.duration}</strong></div>
+                  </div>
+                </div>
+
+                <div style="margin-top:14px; border-top:1px solid #F0ECE4; padding-top:12px;">
+                  <div style="font-size:0.75rem; font-weight:700; color:#555; margin-bottom:8px; text-transform:uppercase;">Classes & Fare Breakdown:</div>
+                  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px;">
+                    ${t.classes.map(c => `
+                      <div style="background:#FAF7F2; border:1px solid #E2D9CC; border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; gap:2px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                          <strong style="color:#0F283C; font-size:0.85rem;">${c.travel_class}</strong>
+                          <span style="font-weight:800; color:#1C3D5A; font-size:0.85rem;">${c.fare_estimate}</span>
+                        </div>
+                        <div style="font-size:0.68rem; color:#555;">${c.class_name}</div>
+                        <div style="font-size:0.68rem; color:#28A745; font-weight:600; margin-top:2px;">${c.availability_status}</div>
+                      </div>
+                    `).join("")}
+                  </div>
+
+                  <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+                    <a href="${prefilledIxigoUrl}" target="_blank" style="background:#102A43; color:#FAF7F2; font-size:0.75rem; font-weight:600; padding:6px 14px; border-radius:5px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                      🔍 Pre-filled Live Seats (${data.origin_code} &rarr; ${data.destination_code}) &rarr;
+                    </a>
+                    <a href="${t.direct_booking_url}" target="_blank" style="background:#1C3D5A; color:#F4D06F; font-size:0.75rem; font-weight:600; padding:6px 14px; border-radius:5px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; border:1px solid #C8963E;">
+                      ⚡ Train #${t.train_number} Live Status &rarr;
+                    </a>
+                    <a href="${irctcSearchUrl}" target="_blank" style="background:#C8963E; color:#0F283C; font-size:0.75rem; font-weight:700; padding:6px 14px; border-radius:5px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                      Book on IRCTC &rarr;
+                    </a>
+                  </div>
+                </div>
+              </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } catch (err) {
+        body.innerHTML = `<div style="text-align:center; padding:30px; color:#C0392B;">Error loading train recommendations.</div>`;
+      }
+    }
+  </script>
+
+  <!-- Concierge Modal for Places Explorer Page -->
+  <div id="conciergeModalBackdrop" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9998;" onclick="closeConciergeModal()"></div>
+  <div id="conciergeModal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:90%; max-width:760px; max-height:85vh; background:#FAF7F2; border-radius:12px; border:1px solid #D9CEBE; box-shadow:0 16px 40px rgba(0,0,0,0.35); z-index:9999; flex-direction:column; overflow:hidden;">
+    <div style="background:#0F283C; color:#FAF7F2; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #C8963E;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="conciergeModalIcon" style="font-size:1.4rem;">🏨</span>
+        <div>
+          <h3 id="conciergeModalTitle" style="margin:0; font-family:Cinzel, Georgia, serif; font-size:1.1rem; color:#F4D06F; letter-spacing:0.5px;">Smart Travel Concierge</h3>
+          <span id="conciergeModalSubtitle" style="font-size:0.75rem; color:#A0B2C6;">Personalized AI recommendations</span>
+        </div>
+      </div>
+      <button onclick="closeConciergeModal()" style="background:none; border:none; color:#FAF7F2; font-size:1.6rem; cursor:pointer; line-height:1; padding:0 4px;">&times;</button>
+    </div>
+
+    <div id="conciergeModalBody" style="padding:20px; overflow-y:auto; flex:1;">
+      <!-- Populated dynamically with hotel cards or train cards -->
+      <div style="text-align:center; padding:30px; color:#666;">
+        <div class="typing-dot" style="display:inline-block;"></div> Loading options...
+      </div>
+    </div>
+  </div>
+</body>
+</html>

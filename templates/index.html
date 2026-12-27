@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odisha Tourism AI Guide | Utkala Heritage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-header">
+        <div class="brand-logo">
+          <!-- Konark Sun Chariot Wheel Icon SVG -->
+          <svg viewBox="0 0 100 100" class="konark-icon" fill="none" stroke="currentColor">
+            <circle cx="50" cy="50" r="44" stroke-width="3" stroke="#C8963E"/>
+            <circle cx="50" cy="50" r="38" stroke-width="1.5" stroke="#C8963E" stroke-dasharray="2 3"/>
+            <circle cx="50" cy="50" r="16" stroke-width="3" stroke="#C8963E"/>
+            <circle cx="50" cy="50" r="7" fill="#C8963E"/>
+            <!-- 8 Major Spokes -->
+            <line x1="50" y1="6" x2="50" y2="34" stroke-width="2.5" stroke="#C8963E"/>
+            <line x1="50" y1="66" x2="50" y2="94" stroke-width="2.5" stroke="#C8963E"/>
+            <line x1="6" y1="50" x2="34" y2="50" stroke-width="2.5" stroke="#C8963E"/>
+            <line x1="66" y1="50" x2="94" y2="50" stroke-width="2.5" stroke="#C8963E"/>
+            <line x1="19" y1="19" x2="38" y2="38" stroke-width="2" stroke="#C8963E"/>
+            <line x1="62" y1="62" x2="81" y2="81" stroke-width="2" stroke="#C8963E"/>
+            <line x1="81" y1="19" x2="62" y2="38" stroke-width="2" stroke="#C8963E"/>
+            <line x1="38" y1="62" x2="19" y2="81" stroke-width="2" stroke="#C8963E"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-eyebrow">UTKALA HERITAGE</span>
+          <h1>Odisha Tourism AI</h1>
+          <p class="tagline">India's Best Kept Secret</p>
+        </div>
+      </div>
+
+      <!-- Knowledge Base Status Card (Admin / Superuser only) -->
+      <div class="card status-card admin-only" style="display:none;">
+        <div class="card-header">
+          <span class="status-dot"></span>
+          <h3>Knowledge Base</h3>
+        </div>
+        <div class="status-metrics">
+          <div class="metric">
+            <span class="metric-val" id="totalChunksVal">197</span>
+            <span class="metric-lbl">Indexed Chunks</span>
+          </div>
+          <div class="metric">
+            <span class="metric-val" id="totalTablesVal">34</span>
+            <span class="metric-lbl">Markdown Tables</span>
+          </div>
+        </div>
+        <div id="activeDocsList" class="documents-container" style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">
+          <div class="document-tag">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span id="activeDocName">Chapter-II.pdf</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Exploration Pills -->
+      <div class="sidebar-section">
+        <h4 class="section-title">SUGGESTED QUESTIONS</h4>
+        <div class="prompt-chips">
+          <button class="chip" onclick="askPreset('When was the Jagannath Temple at Puri built?')">
+            🏛️ Jagannath Temple Dynasty
+          </button>
+          <button class="chip" onclick="askPreset('What happened during the Kalinga war in 261 B.C.?')">
+            ⚔️ The Kalinga War & Ashoka
+          </button>
+          <button class="chip" onclick="askPreset('What happened to Barbati Fort at Cuttack?')">
+            🏰 Barbati Fort at Cuttack
+          </button>
+          <button class="chip" onclick="askPreset('What are the agro-climatic zones and rainfall in Odisha?')">
+            🌾 Agro-Climatic Zones & Rainfall
+          </button>
+        </div>
+      </div>
+
+      <!-- Dry Run Ingestion Tool (Admin / Superuser only) -->
+      <div class="sidebar-section admin-only" style="display:none;">
+        <h4 class="section-title">DOCUMENT DRY-RUN</h4>
+        <div class="dry-run-box">
+          <p class="dry-run-desc">Preview & evaluate chunks from a PDF without writing to the vector database.</p>
+          <input type="file" id="pdfFileInput" accept=".pdf" style="display:none;" onchange="handleFileSelected(event)">
+          <button class="btn btn-outline" onclick="document.getElementById('pdfFileInput').click()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Select PDF for Dry-Run
+          </button>
+          <div id="dryRunStatus" class="dry-run-result"></div>
+          <button id="openDryRunBtn" class="btn btn-outline" style="display:none; width:100%; margin-top:8px; font-size:11px; border-color:#C8963E; color:#C8963E;" onclick="openDryRunDrawer()">
+            📋 Open Chunk Inspector
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="sidebar-footer">
+        <div class="engine-tag">
+          <span>⚡ Groq LPU:</span> <strong id="modelName">qwen/qwen3.8-27b</strong>
+        </div>
+        <p class="copyright">Odisha Tourism Knowledge System &copy; 2026</p>
+      </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="main-content">
+      
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <button class="btn-icon" id="toggleSidebarBtn" title="Toggle Sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="topbar-title">
+          <h2>Odisha Tourism Assistant</h2>
+          <span class="active-badge">● Live Knowledge Grounding</span>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="/places" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; color:#C8963E; border-color:#C8963E;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+              <line x1="8" y1="2" x2="8" y2="18"></line>
+              <line x1="16" y1="6" x2="16" y2="22"></line>
+            </svg>
+            Explore Places & Maps
+          </a>
+          <button class="btn btn-secondary admin-only" style="display:none;" onclick="openInspectorForLastQuery()" id="topInspectorBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            Retrieval Inspector
+          </button>
+          <button class="btn btn-secondary" onclick="clearChat()" title="Start New Conversation">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            Reset Chat
+          </button>
+        </div>
+      </header>
+
+      <!-- Trip Details & Auth Bar (Top bar, responsive) -->
+      <div id="tripIntakeBar" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 18px; background:#F8F4EC; border-bottom:1px solid #E5DFD4; font-size:0.78rem;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1; min-width:220px;">
+          <span style="font-weight:700; color:#0F283C; white-space:nowrap;">🧭 Trip Details:</span>
+          <input id="intakeOrigin" type="text" placeholder="From city (auto/GPS)" style="padding:5px 10px; border:1px solid #D9CEBE; border-radius:7px; font-size:0.78rem; width:clamp(120px, 18vw, 175px); background:#FFF; color:#0F283C;">
+          <input id="intakeDays" type="number" min="1" max="15" placeholder="Days" style="padding:5px 8px; border:1px solid #D9CEBE; border-radius:7px; font-size:0.78rem; width:64px; background:#FFF; color:#0F283C;">
+          <input id="intakeTravelers" type="number" min="1" max="20" placeholder="Adults" style="padding:5px 8px; border:1px solid #D9CEBE; border-radius:7px; font-size:0.78rem; width:68px; background:#FFF; color:#0F283C;">
+          <input id="intakeBudget" type="number" min="500" step="500" placeholder="Max ₹" style="padding:5px 9px; border:1px solid #D9CEBE; border-radius:7px; font-size:0.78rem; width:92px; background:#FFF; color:#0F283C;">
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" id="myBookingsBtn" onclick="openMyBookingsModal()" style="padding:6px 12px; border:1px solid #0F283C; border-radius:18px; background:#FFF; color:#0F283C; font-size:0.78rem; font-weight:700; cursor:pointer; white-space:nowrap;">🧾 My Bookings</button>
+          <button type="button" id="authStatusBtn" onclick="openAuthPrompt()" style="padding:6px 14px; border:1px solid #C8963E; border-radius:18px; background:#0F283C; color:#F4D06F; font-size:0.78rem; font-weight:700; cursor:pointer; white-space:nowrap;">👤 Sign In</button>
+        </div>
+      </div>
+
+      <!-- Chat Stream -->
+      <div class="chat-container" id="chatContainer">
+        
+        <!-- Welcome Hero Banner -->
+        <div class="welcome-hero" id="welcomeHero">
+          <div class="hero-wheel-badge">
+            <svg viewBox="0 0 100 100" class="hero-wheel" fill="none">
+              <circle cx="50" cy="50" r="44" stroke="#D4AF37" stroke-width="3"/>
+              <circle cx="50" cy="50" r="16" stroke="#D4AF37" stroke-width="2.5"/>
+              <circle cx="50" cy="50" r="6" fill="#D4AF37"/>
+              <line x1="50" y1="6" x2="50" y2="34" stroke="#D4AF37" stroke-width="2"/>
+              <line x1="50" y1="66" x2="50" y2="94" stroke="#D4AF37" stroke-width="2"/>
+              <line x1="6" y1="50" x2="34" y2="50" stroke="#D4AF37" stroke-width="2"/>
+              <line x1="66" y1="50" x2="94" y2="50" stroke="#D4AF37" stroke-width="2"/>
+            </svg>
+          </div>
+          <h3>Namaskar! Welcome to the Odisha Tourism Guide</h3>
+          <p>
+            Explore the timeless heritage, architectural marvels, coastal wonders, and rich history of Odisha.
+            Every answer is strictly grounded in validated tourism documents with source citations.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Input Bar -->
+      <div class="input-tray">
+        <form class="input-form" id="chatForm" onsubmit="handleSend(event)">
+          <div class="input-wrapper">
+            <textarea 
+              id="userQueryInput" 
+              placeholder="Ask anything about Odisha's culture, temples, history, districts, or tourism..." 
+              rows="1" 
+              onkeydown="handleKey(event)"></textarea>
+            <button type="submit" class="btn-send" id="sendBtn" title="Send Question">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+          <div class="input-subbar">
+            <span class="sub-tip">Press <strong>Enter</strong> to send &bull; <strong>Shift + Enter</strong> for new line</span>
+            <span class="budget-badge" id="budgetDisplay">Context Budget: 4,000 chars</span>
+          </div>
+        </form>
+      </div>
+
+    </main>
+
+    <!-- Slide-in Retrieval Inspector Drawer -->
+    <div class="inspector-drawer" id="inspectorDrawer">
+      <div class="drawer-header">
+        <div class="drawer-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <h3>Retrieval Inspector & Diagnostics</h3>
+        </div>
+        <button class="drawer-close" onclick="closeInspector()">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="inspector-query-bar">
+          <label>Query Evaluated:</label>
+          <div class="query-evaluated-box" id="inspectQueryText">-</div>
+        </div>
+
+        <div class="inspector-summary-grid" id="inspectSummaryGrid">
+          <div class="summary-card">
+            <span class="summary-val" id="candTotal">-</span>
+            <span class="summary-lbl">Candidates</span>
+          </div>
+          <div class="summary-card text-success">
+            <span class="summary-val" id="candRetained">-</span>
+            <span class="summary-lbl">Retained</span>
+          </div>
+          <div class="summary-card text-danger">
+            <span class="summary-val" id="candDropped">-</span>
+            <span class="summary-lbl">Dropped</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-val" id="candChars">-</span>
+            <span class="summary-lbl">Context Chars</span>
+          </div>
+        </div>
+
+        <h4 class="drawer-subtitle">EVALUATED CANDIDATE CHUNKS (TOP 5)</h4>
+        <div class="candidates-list" id="candidatesList">
+          <!-- Populated dynamically by JS -->
+          <p class="placeholder-text">Run a question or click "Inspect" to see chunk evaluation details.</p>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeInspector()"></div>
+
+    <!-- Slide-in PDF Chunk Inspector Drawer (Dry-Run Mode) -->
+    <div class="inspector-drawer" id="dryRunDrawer" style="max-width: 680px;">
+      <div class="drawer-header" style="background:#0F283C; color:#FAF7F2;">
+        <div class="drawer-title" style="color:#FAF7F2;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8963E" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <div>
+            <h3 style="color:#FAF7F2; margin:0;">PDF Chunk Inspector</h3>
+            <span style="font-size:0.7rem; color:#C8963E; font-weight:600;">⚡ DRY-RUN SIMULATION (Vector DB Untouched)</span>
+          </div>
+        </div>
+        <button class="drawer-close" style="color:#C8963E;" onclick="closeDryRunDrawer()">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="inspector-query-bar">
+          <label>Evaluated PDF Document:</label>
+          <div class="query-evaluated-box" id="dryRunFileName" style="background:#FAF7F2; border:1px solid #E4DDD3;">-</div>
+        </div>
+
+        <div class="inspector-summary-grid">
+          <div class="summary-card">
+            <span class="summary-val text-terracotta" id="dryRunTotalChunks">-</span>
+            <span class="summary-lbl">Total Chunks</span>
+          </div>
+          <div class="summary-card text-success">
+            <span class="summary-val" id="dryRunOptimalChunks">-</span>
+            <span class="summary-lbl">Optimal Size</span>
+          </div>
+          <div class="summary-card" style="color:#8C2508;">
+            <span class="summary-val" id="dryRunTableChunks">-</span>
+            <span class="summary-lbl">Tables Intact</span>
+          </div>
+          <div class="summary-card text-danger">
+            <span class="summary-val" id="dryRunBrokenChunks">0</span>
+            <span class="summary-lbl">Broken / Split</span>
+          </div>
+        </div>
+
+        <!-- 1-Click Commit to Vector DB Banner -->
+        <div id="commitActionBox" style="background:#EBF5FB; border:1px solid #AED6F1; padding:12px 14px; border-radius:6px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="color:#1B4F72; font-size:0.85rem; display:block;">Satisfied with these chunks?</strong>
+            <span style="font-size:0.75rem; color:#5D6D7E;">Generate local dense embeddings and permanently save to the Vector DB.</span>
+          </div>
+          <button id="commitVectorBtn" type="button" onclick="commitCurrentPdfToVectorDb()" 
+                  style="background:#27AE60; color:#FFF; border:none; padding:8px 16px; border-radius:5px; font-weight:700; font-size:0.82rem; cursor:pointer; display:flex; align-items:center; gap:6px; white-space:nowrap; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            Save to Vector DB
+          </button>
+        </div>
+        <div id="commitAlertBox" style="display:none; margin-bottom:14px;"></div>
+
+        <!-- Filter & Search Toolbar -->
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input type="text" id="chunkSearchInput" placeholder="Filter chunks by keyword (e.g. Puri, Temple, 11th century)..." 
+                 oninput="filterDryRunChunks()"
+                 style="flex:1; padding:8px 12px; font-size:0.8rem; border:1px solid #D5CEBF; border-radius:4px; background:#FFF;">
+          <select id="chunkFilterSelect" onchange="filterDryRunChunks()"
+                  style="padding:8px 10px; font-size:0.8rem; border:1px solid #D5CEBF; border-radius:4px; background:#FFF; color:#333;">
+            <option value="all">All Chunks</option>
+            <option value="tables">With Tables Only</option>
+            <option value="broken">Broken / Short Only</option>
+          </select>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h4 class="drawer-subtitle" style="margin:0;">GENERATED CHUNKS LIST (<span id="chunkDisplayCount">0</span>)</h4>
+          <span style="font-size:0.7rem; color:#888;">Click "Expand" to inspect full text</span>
+        </div>
+
+        <div class="candidates-list" id="dryRunChunksList">
+          <!-- Populated dynamically by JS -->
+          <p class="placeholder-text">Upload a PDF in the sidebar to inspect its chunks here.</p>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-backdrop" id="dryRunBackdrop" onclick="closeDryRunDrawer()"></div>
+
+    <!-- Travel Concierge Interactive Booking Modal -->
+    <div id="conciergeModalBackdrop" class="drawer-backdrop" style="display:none; z-index:9998;" onclick="closeConciergeModal()"></div>
+    <div id="conciergeModal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:90%; max-width:760px; max-height:85vh; background:#FAF7F2; border-radius:12px; border:1px solid #D9CEBE; box-shadow:0 16px 40px rgba(0,0,0,0.35); z-index:9999; flex-direction:column; overflow:hidden;">
+      <div style="background:#0F283C; color:#FAF7F2; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #C8963E;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="conciergeModalIcon" style="font-size:1.4rem;">🏨</span>
+          <div>
+            <h3 id="conciergeModalTitle" style="margin:0; font-family:Cinzel, Georgia, serif; font-size:1.1rem; color:#F4D06F; letter-spacing:0.5px;">Smart Travel Concierge</h3>
+            <span id="conciergeModalSubtitle" style="font-size:0.75rem; color:#A0B2C6;">Personalized AI recommendations</span>
+          </div>
+        </div>
+        <button onclick="closeConciergeModal()" style="background:none; border:none; color:#FAF7F2; font-size:1.6rem; cursor:pointer; line-height:1; padding:0 4px;">&times;</button>
+      </div>
+
+      <div id="conciergeModalBody" style="padding:20px; overflow-y:auto; flex:1;">
+        <!-- Populated dynamically with hotel cards or train cards -->
+        <div style="text-align:center; padding:30px; color:#666;">
+          <div class="typing-dot" style="display:inline-block;"></div> Loading options...
+        </div>
+      </div>
+    </div>
+
+    <!-- Authentication Popup Modal (Responsive across desktop/tablet/mobile) -->
+    <div id="authModalBackdrop" style="display:none; position:fixed; inset:0; background:rgba(15,40,60,0.62); backdrop-filter:blur(3px); z-index:10010;" onclick="closeAuthModal()"></div>
+    <div id="authModal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:min(94vw, 500px); max-height:92vh; overflow-y:auto; background:#FAF7F2; border-radius:16px; border:1.5px solid #C8963E; box-shadow:0 24px 60px rgba(0,0,0,0.4); z-index:10011;">
+      <div style="background:#0F283C; color:#FAF7F2; padding:22px 26px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:2px solid #C8963E;">
+        <div>
+          <h3 style="margin:0; font-family:Cinzel, Georgia, serif; font-size:clamp(1.1rem, 2.5vw, 1.35rem); color:#F4D06F; letter-spacing:0.4px;">Sign In / Create Account</h3>
+          <div id="authModalReason" style="font-size:0.86rem; color:#CBD5E1; margin-top:6px; line-height:1.4;">Save your trips and track bookings securely.</div>
+        </div>
+        <button type="button" onclick="closeAuthModal()" aria-label="Close modal" style="background:none; border:none; color:#FAF7F2; font-size:1.8rem; cursor:pointer; line-height:1; padding:0 4px;">&times;</button>
+      </div>
+      <div style="padding:24px 26px 26px 26px;">
+        <div style="display:flex; gap:10px; margin-bottom:18px;">
+          <button type="button" id="authTabLogin" onclick="setAuthMode('login')" style="flex:1; padding:11px 12px; border-radius:8px; border:1px solid #0F283C; background:#0F283C; color:#F4D06F; font-size:0.9rem; font-weight:700; cursor:pointer;">Sign In</button>
+          <button type="button" id="authTabRegister" onclick="setAuthMode('register')" style="flex:1; padding:11px 12px; border-radius:8px; border:1px solid #D9CEBE; background:#FFF; color:#0F283C; font-size:0.9rem; font-weight:700; cursor:pointer;">Create Account</button>
+        </div>
+        <form onsubmit="submitAuthModal(event)" style="display:flex; flex-direction:column; gap:14px;">
+          <input id="authNameInput" type="text" placeholder="Full Name" style="display:none; padding:12px 14px; border:1px solid #D9CEBE; border-radius:8px; font-size:0.95rem; background:#FFF; color:#0F283C; width:100%; box-sizing:border-box;">
+          <input id="authEmailInput" type="email" required placeholder="Email address" style="padding:12px 14px; border:1px solid #D9CEBE; border-radius:8px; font-size:0.95rem; background:#FFF; color:#0F283C; width:100%; box-sizing:border-box;">
+          <input id="authPasswordInput" type="password" required minlength="6" placeholder="Password (min 6 chars)" style="padding:12px 14px; border:1px solid #D9CEBE; border-radius:8px; font-size:0.95rem; background:#FFF; color:#0F283C; width:100%; box-sizing:border-box;">
+          <div id="authModalError" style="display:none; color:#B71C1C; background:#FDECEA; border:1px solid #F5C6CB; border-radius:8px; padding:10px 12px; font-size:0.84rem;"></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button type="submit" id="authSubmitBtn" style="flex:1 1 180px; background:#C8963E; color:#0F283C; border:none; border-radius:8px; padding:12px 16px; font-size:0.95rem; font-weight:800; cursor:pointer;">Sign In</button>
+            <button type="button" id="authCancelBtn" onclick="closeAuthModal()" style="flex:0 1 auto; padding:12px 16px; background:#E5DFD4; color:#333; border:none; border-radius:8px; font-size:0.88rem; font-weight:600; cursor:pointer;">Continue as Guest</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- My Bookings Popup Modal -->
+    <div id="myBookingsBackdrop" style="display:none; position:fixed; inset:0; background:rgba(15,40,60,0.62); backdrop-filter:blur(3px); z-index:10012;" onclick="closeMyBookingsModal()"></div>
+    <div id="myBookingsModal" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:min(94vw, 620px); max-height:85vh; flex-direction:column; overflow:hidden; background:#FAF7F2; border-radius:16px; border:1.5px solid #C8963E; box-shadow:0 24px 60px rgba(0,0,0,0.4); z-index:10013;">
+      <div style="background:#0F283C; color:#FAF7F2; padding:18px 22px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #C8963E;">
+        <div>
+          <h3 style="margin:0; font-family:Cinzel, Georgia, serif; font-size:1.15rem; color:#F4D06F;">My Saved Bookings</h3>
+          <div id="myBookingsSubtitle" style="font-size:0.78rem; color:#CBD5E1; margin-top:3px;">Persisted HITL confirmations and status tracking</div>
+        </div>
+        <button type="button" onclick="closeMyBookingsModal()" style="background:none; border:none; color:#FAF7F2; font-size:1.7rem; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+      <div id="myBookingsBody" style="padding:18px 22px; overflow-y:auto; flex:1;">
+        Loading bookings...
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

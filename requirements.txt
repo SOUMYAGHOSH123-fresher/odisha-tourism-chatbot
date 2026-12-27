@@ -1,0 +1,22 @@
+# Web API & Validation
+fastapi>=0.115.0
+uvicorn>=0.32.0
+pydantic>=2.10.0
+
+# PDF Extraction & Document Processing
+pypdf>=5.0.0
+pymupdf>=1.24.0
+
+# Text handling, Embeddings & Vector Store
+tiktoken>=0.8.0
+fastembed>=0.4.0
+numpy>=1.26.0
+openai>=1.93.0
+
+# Multi-Agent Orchestration (AutoGen)
+autogen-agentchat>=0.7.5
+autogen-ext[openai]>=0.7.5
+
+# Environment & Utilities
+python-dotenv>=1.0.0
+tqdm>=4.66.0
